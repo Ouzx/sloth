@@ -1,0 +1,13 @@
+{
+  "name": "sloth",
+  "description": "Sloth: the least code that works.",
+  "owner": {
+    "name": "Ouzx"
+  },
+  "plugins": [
+    {
+      "name": "sloth",
+      "source": "./"
+    }
+  ]
+}

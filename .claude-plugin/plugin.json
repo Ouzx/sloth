@@ -1,0 +1,10 @@
+{
+  "name": "sloth",
+  "version": "0.1.0",
+  "description": "Sloth: the least code that works. An always-on skill that keeps your agent on YAGNI, reuse, the platform and the standard library, with no bloat and short, evidence-based reviews.",
+  "author": {
+    "name": "Ouzx"
+  },
+  "repository": "https://github.com/Ouzx/sloth",
+  "license": "MIT"
+}
