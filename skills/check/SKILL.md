@@ -9,7 +9,7 @@ Before you say it's done. Match it to the change: a line of copy needs none of t
 
 - **Clean.** Run the project's `fix` script, and its type check if `fix` doesn't cover types. If there's no `fix` script, add one with the tools it already uses. Then look for what it can't see:
   - Values, config and types have a home in their module. Nothing complex inline.
-  - Types are inferred or derived, never written twice.
+  - Types are inferred or derived, never written twice, and no doc mirrors them whole.
   - Files live as deep as they can and move up a level when a second user needs them. Show me a tree before moving existing ones.
 - **Prove.** Use it like I would, in the real app or a production build. If you can't, say so and suggest the smallest setup that could.
 - **Review**, flow by flow. Small: yourself. Normal: one fresh agent. Big, or money, auth or data: two, one general and one for performance, security, simplicity, modularity and logic. Report what you traced from real input to wrong result. Fix what's likely or harmful, mention the rest. One round, then look at the fixes. With treefy, this is the PR's pre-review: save it as that, don't run a second one.

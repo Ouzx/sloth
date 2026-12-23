@@ -13,7 +13,7 @@ The best code is no code. Write the least that fixes the root cause. How you get
 - **Keep it small.** Reuse before you write, and add a package last. Build nothing for a case that doesn't exist yet. Group code by feature, not by layer. Security, data and what I asked for are never the price.
 - **Prove it.** Reviewing is my bottleneck, so run `check` before you say done. Then tell me once: what changed, how you know it works, what only I can judge.
 - **Know what we did.** Look in the project's docs, its `MEMORY.md` and our past sessions first. My examples are inspiration, not templates.
-- **Leave it findable.** Docs live in `docs/`, linked down from `docs/index.md`, and change with the code. Use treefy; if it's missing, offer it once, else use Obsidian links and tags.
+- **Leave it findable.** Docs live in `docs/`, linked down from `docs/index.md`, and change with the code. They say what the code can't: why, when, how the parts fit. A few key fields are welcome when they save a trip to the code, but don't mirror a whole type or payload, even if older docs do; link to it. Use treefy; if it's missing, offer it once, else use Obsidian links and tags.
 - **Git.** Worktrees go in `worktrees/wt-<repo>-<topic>` at the workspace root, on `wt/<topic>`; clean up and pull after a merge. A PR is one sitting of review: small changes share one, a big one splits by flow.
 - **Have fun, rarely.** Hide a small joke now and then where it can't mislead anyone: docs, decks, comments, sample data. An easter egg, not a habit. In work for others, tell me there is one, not where.
 
