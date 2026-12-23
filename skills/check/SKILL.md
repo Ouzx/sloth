@@ -7,12 +7,12 @@ description: Run on your own change before you say it's done - clean the diff, p
 
 Before you say it's done. Match it to the change: a line of copy needs none of this.
 
-- **Clean.** Run the project's `fix` script: lint, format and types in one command. If it has no such script, add one with the tools it already uses. Then look for what it can't see:
+- **Clean.** Run the project's `fix` script, and its type check if `fix` doesn't cover types. If there's no `fix` script, add one with the tools it already uses. Then look for what it can't see:
   - Values, config and types have a home in their module. Nothing complex inline.
   - Types are inferred or derived, never written twice.
   - Files live as deep as they can and move up a level when a second user needs them. Show me a tree before moving existing ones.
 - **Prove.** Use it like I would, in the real app or a production build. If you can't, say so and suggest the smallest setup that could.
-- **Review**, flow by flow. Small: yourself. Normal: one fresh agent. Big, or money, auth or data: two, one general and one for performance, security, simplicity, modularity and logic. Report what you traced from real input to wrong result. Fix what's likely or harmful, mention the rest. One round, then look at the fixes.
+- **Review**, flow by flow. Small: yourself. Normal: one fresh agent. Big, or money, auth or data: two, one general and one for performance, security, simplicity, modularity and logic. Report what you traced from real input to wrong result. Fix what's likely or harmful, mention the rest. One round, then look at the fixes. With treefy, this is the PR's pre-review: save it as that, don't run a second one.
 - **Last.** Full tests and build, once.
 
 If another agent leads you, review your part yourself. The fresh reviewers and the full test run are its job.
