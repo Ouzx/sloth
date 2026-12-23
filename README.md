@@ -1,41 +1,42 @@
 # sloth
 
-The least code that works. Sloth is a skill for coding agents that keeps every change as small as it can be and still correct: no speculative features, no new packages for simple jobs, no abstractions nobody asked for, and reviews that report only what would really break.
+The least code that works, and a calm way to work with agents: agree on the plan, build it small, prove it, report once.
+
+Sloth sets boundaries, not steps. How the work gets done is up to the agent.
+
+## Skills
+
+| Skill | When it runs | What it's for |
+| --- | --- | --- |
+| [`sloth`](skills/sloth/SKILL.md) | Always | How we work: agree first, then finish, keep it small, prove it |
+| [`check`](skills/check/SKILL.md) | Before "done" | Clean the change, try it like a user, review it by its risk |
+| [`ui`](skills/ui/SKILL.md) | Interface work | Taste, not a recipe |
+| [`learn`](skills/learn/SKILL.md) | When you repeat yourself | Where a fact or a habit goes, so memory stays small |
+| [`init`](skills/init/SKILL.md) | When you ask | Sets up you, a project or a group of repos |
+| [`lead`](skills/lead/SKILL.md) | When you ask | One agent manages the others and talks with you |
+| [`low`](skills/low/SKILL.md) | "Low mode" or "game mode" | Leaves the machine to you |
+| [`clean`](skills/clean/SKILL.md) | Only `/sloth:clean` | A tidy-up of a repo nobody is working in |
+
+It's written in the first person because it's how I like to work. Fork it and make it yours.
 
 ## Install
 
-At Claude Code's prompt:
+On claude.ai: **Customize**, **Plugins**, **Add**, **Add marketplace**, **Add from a repository**, then `Ouzx/sloth`. Claude Code picks it up on every computer signed in to that account.
+
+Only in Claude Code, at its prompt:
 
 ```text
 /plugin install sloth --marketplace Ouzx/sloth
 ```
 
-Answer `y` to add the marketplace, then pick a scope. From a shell, the same is `claude plugin install sloth --marketplace Ouzx/sloth`. In the desktop app: **+** next to the prompt box, then **Plugins**, **Add marketplace** with `Ouzx/sloth`, then **Add plugin**.
+In Claude Code, a small [startup hook](hooks/start.sh) loads `sloth` into every session and subagent, so `CLAUDE.md` needs nothing. Chat has no hooks; there it loads when a task matches it.
 
-## Always on
+Coming from 0.1? Remove the `@…/sloth/SKILL.md` line from your `~/.claude/CLAUDE.md`, or it loads twice.
 
-The skill loads when a task matches it. To apply it to every coding task, add this to your `~/.claude/CLAUDE.md`:
+## Good to know
 
-```markdown
-Apply the sloth skill to every coding task, without being asked:
-
-@~/.claude/plugins/marketplaces/sloth/skills/sloth/SKILL.md
-```
-
-That path is the marketplace's own copy, which `claude plugin marketplace update sloth` keeps current.
-
-## What it asks of the agent
-
-| Rung | The rule |
-| --- | --- |
-| 1. YAGNI | A speculative need is skipped |
-| 2. Reuse | The project's own components, helpers and types first |
-| 3. Platform | Native HTML and CSS over JS, the standard library over packages, database constraints over app logic |
-| 4. Existing deps | What's installed; no new package for a simple task |
-| 5. One-liner | If it reads well on one line, it stays there |
-| 6. Minimum code | Only what fixes the verified root cause |
-
-It also sets rules for worktrees, for reviews (only concrete failures, ranked by likelihood and blast radius) and for a "full PR review" with two fresh reviewers. Security, trust boundaries, data integrity and what the user asked for are never traded for less code. The whole skill is [skills/sloth/SKILL.md](skills/sloth/SKILL.md).
+- **Low mode** limits the desktop app's sessions on Linux with systemd: a quarter of the CPU, and last in line for it. It needs no root, and lasts until you say it's over or log out. Elsewhere the skill still holds back heavy work and windows.
+- **[treefy](https://github.com/Ouzx/treefy)** goes well with it, for docs and reviews by flow. Sloth offers it once and works without it.
 
 ## License
 
