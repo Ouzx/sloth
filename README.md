@@ -14,7 +14,7 @@ Sloth sets boundaries, not steps. How the work gets done is up to the agent.
 | [`learn`](skills/learn/SKILL.md) | When you repeat yourself | Where a fact or a habit goes, so memory stays small |
 | [`init`](skills/init/SKILL.md) | When you ask | Sets up you, a project or a group of repos |
 | [`lead`](skills/lead/SKILL.md) | When you ask | One agent manages the others and talks with you |
-| [`low`](skills/low/SKILL.md) | "Low mode" or "game mode" | Leaves the machine to you |
+| [`low`](skills/low/SKILL.md) | "Low mode" or "game mode" | Keeps working, but leaves the machine to you |
 | [`clean`](skills/clean/SKILL.md) | Only `/sloth:clean` | A tidy-up of a repo nobody is working in |
 
 It's written in the first person because it's how I like to work. Fork it and make it yours.
@@ -35,7 +35,7 @@ Coming from 0.1? Remove the `@…/sloth/SKILL.md` line from your `~/.claude/CLAU
 
 ## Good to know
 
-- **Low mode** limits the desktop app's sessions on Linux with systemd: a quarter of the CPU, and last in line for it. It needs no root, and lasts until you say it's over or log out. Elsewhere the skill still holds back heavy work and windows.
+- **Low mode** limits the desktop app's sessions on Linux with systemd: a quarter of the CPU, and last in line for it. It needs no root, and lasts until you say it's over or log out. Elsewhere the agent still works smaller and opens no windows.
 - **[treefy](https://github.com/Ouzx/treefy)** goes well with it, for docs and reviews by flow. Sloth offers it once and works without it.
 
 ## License

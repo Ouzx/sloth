@@ -1,15 +1,14 @@
 ---
 name: low
-description: Leave the machine to me while I game or sit in a meeting. Only when I say "low mode" or "game mode", or that it's over.
+description: Keep working, but use far less of my machine while I game or sit in a meeting. Only when I say "low mode" or "game mode", or that it's over.
 ---
 
 # Low mode
 
-I'm gaming or in a meeting. Until I say it's over, leave the machine to me.
+I'm gaming or in a meeting. Keep working, just smaller, until I say it's over.
 
-- `sh "${CLAUDE_SKILL_DIR}/low.sh" on` holds back every session of the desktop app on this machine. `off` ends it for all of them.
-- I may end it from another session. It's still on while `${XDG_RUNTIME_DIR:-/tmp}/claude-low` exists; look before you hold work back.
-- Builds, full test runs and GPU work wait, or run one at a time if they can't.
+- `sh "${CLAUDE_SKILL_DIR}/low.sh" on` limits the CPU of every desktop app session on this machine. `off` ends it for all of them. I may do that from another session: it's on while `${XDG_RUNTIME_DIR:-/tmp}/claude-low` exists.
+- Save memory: fewer agents at once, one heavy job at a time with few workers, servers with a memory limit, and none left running unused.
+- Stay off the GPU where you can.
 - Open no windows and take no focus: headless only.
-- Stop servers you don't need.
 - Tell the agents you lead.

@@ -9,6 +9,7 @@ skill() { sed '1,/^---$/d' "$skills/$1/SKILL.md"; }
 	if [ -e "${XDG_RUNTIME_DIR:-/tmp}/claude-low" ]; then
 		sh "$skills/low/low.sh" on >/dev/null 2>&1
 		skill low | sed "s|\${CLAUDE_SKILL_DIR}|$skills/low|"
+		echo "It's on now, and this session is already limited."
 	fi
 } | sed 's/\\/\\\\/g; s/"/\\"/g' | awk -v event="$1" '
 	BEGIN { printf "{\"hookSpecificOutput\":{\"hookEventName\":\"%s\",\"additionalContext\":\"", event }

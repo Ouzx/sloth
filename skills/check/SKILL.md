@@ -7,7 +7,7 @@ description: Run on your own change before you say it's done - clean the diff, p
 
 Before you say it's done. Match it to the change: a line of copy needs none of this.
 
-- **Clean.** Run `fix`; if there's none, make one from the tools the project already has. Then look for what it can't see:
+- **Clean.** Run the project's `fix` script: lint, format and types in one command. If it has no such script, add one with the tools it already uses. Then look for what it can't see:
   - Values, config and types have a home in their module. Nothing complex inline.
   - Types are inferred or derived, never written twice.
   - Files live as deep as they can and move up a level when a second user needs them. Show me a tree before moving existing ones.

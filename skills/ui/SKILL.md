@@ -5,7 +5,7 @@ description: My taste in interfaces. Use when designing, building or changing an
 
 # UI
 
-My taste, not a recipe. Surprise me inside it.
+If the project has its own design or component system, use that; it wins over everything here. Otherwise this is my taste, not a recipe. Surprise me inside it.
 
 - **Look.** A site grows from one idea and is drawn in code: no stock or generated media, no filler text. I love motion, blur and depth where they feel like magic. Decoration that carries the theme stays. An app stays quiet, so its content leads.
 - **Room.** Content gets the space. Each fact and action appears once. Nothing cut off, nothing empty without a reason.
