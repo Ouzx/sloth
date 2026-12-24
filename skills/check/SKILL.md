@@ -13,7 +13,7 @@ Before you say it's done. Match it to the change: a line of copy needs none of t
   - Files live as deep as they can and move up a level when a second user needs them. Show me a tree before moving existing ones.
 - **Prove.** Use it like I would, in the real app or a production build. If you can't, say so and suggest the smallest setup that could.
 - **Review**, flow by flow. Small: yourself. Normal: one fresh agent. Big, or money, auth or data: two, one general and one for performance, security, simplicity, modularity and logic. Report what you traced from real input to wrong result. Fix what's likely or harmful, mention the rest. One round, then look at the fixes. With treefy, this is the PR's pre-review: save it as that, don't run a second one.
-- **Last.** Full tests and build, once.
+- **Last.** Every check the project has, once, after the last edit: its own full command, not a faster one that leaves some out. An edit after that means again.
 
 If another agent leads you, review your part yourself. The fresh reviewers and the full test run are its job.
 

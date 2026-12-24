@@ -29,7 +29,7 @@ Only in Claude Code, at its prompt:
 /plugin install sloth --marketplace Ouzx/sloth
 ```
 
-In Claude Code, a small [startup hook](hooks/start.sh) loads `sloth` into every session and subagent, so `CLAUDE.md` needs nothing. Chat has no hooks; there it loads when a task matches it.
+In Claude Code, a small [startup hook](hooks/start.sh) loads `sloth` into every session and subagent, so `CLAUDE.md` needs nothing. Chat has no hooks; there it loads when a task matches it. [Another](hooks/push.sh) refuses a `git push` that skips the project's own checks, by `--no-verify` or with its hooks turned off, so only you can skip them.
 
 Coming from 0.1? Remove the `@…/sloth/SKILL.md` line from your `~/.claude/CLAUDE.md`, or it loads twice.
 
