@@ -14,7 +14,7 @@ Sloth sets boundaries, not steps. How the work gets done is up to the agent.
 | [`learn`](skills/learn/SKILL.md) | When you repeat yourself | Where a fact or a habit goes, so memory stays small |
 | [`init`](skills/init/SKILL.md) | When you ask | Sets up you, a project or a group of repos |
 | [`lead`](skills/lead/SKILL.md) | When you ask | One agent manages the others and talks with you |
-| [`low`](skills/low/SKILL.md) | "Low mode" or "game mode" | Keeps working, but leaves the machine to you |
+| [`low`](skills/low/SKILL.md) | "Low mode" or "game mode" | That session keeps working, but leaves the machine to you |
 | [`sleep-mode`](skills/sleep-mode/SKILL.md) | "Sleep mode" | Asks what it needs before you go to bed, then works alone until it's done |
 | [`clean`](skills/clean/SKILL.md) | Only `/sloth:clean` | A tidy-up of a repo nobody is working in |
 
