@@ -1,7 +1,7 @@
 {
   "name": "sloth",
-  "version": "0.3.1",
-  "description": "Sloth: the least code that works, and a calm way to work with agents. Agree on the plan first, build it small, prove it, then report once. Always on, with skills for checking work, interfaces, leading other agents, a quiet machine and keeping good habits.",
+  "version": "0.4.0",
+  "description": "Sloth: the least code that works, and a calm way to work with agents. Agree on the plan first, build it small, prove it, then report once. Always on, with skills for checking work, interfaces, leading other agents, a quiet machine, working through the night and keeping good habits.",
   "author": {
     "name": "Ouzx"
   },

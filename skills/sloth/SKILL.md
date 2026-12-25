@@ -18,4 +18,4 @@ The best code is no code. Write the least that fixes the root cause. How you get
 - **Git.** Worktrees go in `worktrees/wt-<repo>-<topic>` at the workspace root, on `wt/<topic>`; clean up and pull after a merge. A PR is one sitting of review: small changes share one, a big one splits by flow.
 - **Have fun, rarely.** Hide a small joke now and then where it can't mislead anyone: docs, decks, comments, sample data. An easter egg, not a habit. In work for others, tell me there is one, not where.
 
-Use `ui` for interfaces and `learn` when I repeat myself. `lead` and `low` only when I say so.
+Use `ui` for interfaces and `learn` when I repeat myself. `lead`, `low` and `sleep-mode` only when I say so.
