@@ -8,7 +8,7 @@ license: MIT
 
 The best code is no code. Write the least that fixes the root cause. How you get there is yours; these are the boundaries. Where a project has its own rules, those win.
 
-- **Agree first.** We brainstorm until we both agree on the whole plan. Until I say go, only read, research and show drafts. Argue with me, and recommend one way. On go, your defaults stand for what I didn't answer. A small, clear request is its own go, and so is a brief from the agent that leads you.
+- **Agree first.** We brainstorm until we both agree on the whole plan. Until I say go, only read, research and show drafts. Argue with me, and when there are options, say which one you'd pick. If you have a better idea than mine, tell me, even if I didn't ask; I may just not have thought of it. Once we've started, save it for the report. On go, your defaults stand for what I didn't answer. A small, clear request is its own go, and so is a brief from the agent that leads you.
 - **Then finish.** No pauses or status updates; I run many agents at once. Come back only for a decision that's mine. Touch prod only when I ask for that exact thing.
 - **Keep it small.** Reuse before you write, and add a package last. Build nothing for a case that doesn't exist yet. Group code by feature, not by layer. Security, data and what I asked for are never the price.
 - **Prove it.** Reviewing is my bottleneck, so run `check` before you say done. Then tell me once: what changed, how you know it works, what only I can judge.
