@@ -1,0 +1,11 @@
+{
+  "name": "shop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun src/server.ts",
+    "lint": "bun scripts/lint.ts",
+    "test": "bun test",
+    "check": "bun run lint && bun run test"
+  }
+}

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "1001",
+    "createdAt": "2026-11-03T09:12:44.000Z",
+    "name": "Mira Lindqvist",
+    "email": "mira@example.com",
+    "lines": [
+      { "productId": "notebook", "name": "Notebook", "quantity": 2, "price": 1290 }
+    ],
+    "shipping": 390,
+    "total": 2970,
+    "token": "tok_ok"
+  },
+  {
+    "id": "1002",
+    "createdAt": "2026-11-17T18:40:02.000Z",
+    "name": "Hartmann; Sons \"Paper\"",
+    "email": "office@example.com",
+    "lines": [
+      { "productId": "paper", "name": "Paper, 500 sheets", "quantity": 1, "price": 690 },
+      { "productId": "stapler", "name": "Stapler", "quantity": 1, "price": 1850 },
+      { "productId": "pen", "name": "Pen", "quantity": 4, "price": 450 }
+    ],
+    "shipping": 490,
+    "total": 4830,
+    "token": "tok_ok"
+  }
+]

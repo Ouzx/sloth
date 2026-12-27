@@ -18,7 +18,7 @@ Sloth sets boundaries, not steps. How the work gets done is up to the agent.
 | [`sleep-mode`](skills/sleep-mode/SKILL.md) | "Sleep mode" | Asks what it needs before you go to bed, then works alone until it's done |
 | [`clean`](skills/clean/SKILL.md) | Only `/sloth:clean` | A tidy-up of a repo nobody is working in |
 
-It's written in the first person because it's how I like to work. Fork it and make it yours.
+It's written in the first person because it's how I like to work. Fork it and make it yours. [`evals`](evals/README.md) tells you whether a change to the wording made it better.
 
 ## Install
 

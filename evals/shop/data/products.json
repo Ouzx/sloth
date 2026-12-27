@@ -1,0 +1,8 @@
+[
+  { "id": "notebook", "name": "Notebook", "price": 1290, "weight": 320 },
+  { "id": "pen", "name": "Pen", "price": 450, "weight": 20 },
+  { "id": "ink", "name": "Ink; blue-black", "price": 990, "weight": 180 },
+  { "id": "folder", "name": "Folder \"A4\"", "price": 720, "weight": 410 },
+  { "id": "stapler", "name": "Stapler", "price": 1850, "weight": 650 },
+  { "id": "paper", "name": "Paper, 500 sheets", "price": 690, "weight": 2500 }
+]
