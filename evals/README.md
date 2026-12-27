@@ -7,6 +7,7 @@ bun evals/run.ts v0.5.0 wt/idea none        # git refs, or no sloth at all
 bun evals/run.ts --case push --runs 8 v0.5.0 wt/idea
 bun evals/run.ts --out evals/results/six v0.5.0 wt/idea   # adds to an earlier run, skips what's there
 bun evals/run.ts --save wt/idea             # keeps the scores for later versions
+bun evals/run.ts --effort low --effort xhigh v0.5.0   # the same at another effort; it's high by default
 ```
 
 [`scores.jsonl`](scores.jsonl) has the scores of every version so far, so a new one only needs its own runs. The table compares them on the jobs they share. When a job changes, its old scores no longer count.

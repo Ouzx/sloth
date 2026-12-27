@@ -1,5 +1,5 @@
 // Runs every case against versions of sloth and compares them. Usage: bun evals/run.ts v0.5.0 wt/idea none
-// A version is a git ref of this repo, or `none` for no sloth. Options: --runs 5 --jobs 8 --case fix --effort high --out <folder>
+// A version is a git ref of this repo, or `none` for no sloth. Options: --runs 5 --jobs 8 --case fix --effort low --effort high --out <folder>
 // The table also shows the versions in scores.jsonl; --save adds this run to them.
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
@@ -37,7 +37,7 @@ export type Case = {
 	asks: string[]
 }
 type Numbers = { minutes: number; dollars: number; tokens: number; words: number; lines: number; agents: number; checks: number }
-type Score = { version: string; name: string; marks: Record<string, boolean>; why: string[]; reply: string; numbers: Numbers }
+type Score = { version: string; effort: string; name: string; marks: Record<string, boolean>; why: string[]; reply: string; numbers: Numbers }
 /** A run as scores.jsonl keeps it. `job` changes when the job does, so old scores for it no longer count. */
 type Saved = { version: string; name: string; job: string; model: string; effort: string; quality: number; missed: string[]; numbers: Numbers }
 
@@ -46,7 +46,7 @@ const { values: options, positionals: versions } = parseArgs({
 	options: {
 		runs: { type: 'string', default: '5' },
 		jobs: { type: 'string', default: '8' },
-		effort: { type: 'string', default: 'high' },
+		effort: { type: 'string', multiple: true, default: ['high'] },
 		model: { type: 'string', default: 'claude-opus-5-6' },
 		judge: { type: 'string', default: 'claude-sonnet-5-6' },
 		case: { type: 'string', multiple: true },
@@ -99,7 +99,7 @@ const judge = async (test: Case, reply: string) => {
 	return answers
 }
 
-const play = async (version: string, pluginDir: string | undefined, name: string, trace: string): Promise<Score> => {
+const play = async (version: string, effort: string, pluginDir: string | undefined, name: string, trace: string): Promise<Score> => {
 	const test: Case = (await import(join(import.meta.dir, 'cases', `${name}.ts`))).default
 	const root = mkdtempSync(join(temp, 'run-'))
 	const dir = join(root, 'shop')
@@ -138,7 +138,7 @@ const play = async (version: string, pluginDir: string | undefined, name: string
 	const out = await claude(
 		test.prompt,
 		[
-			...['--model', options.model, '--effort', options.effort, '--max-budget-usd', '8', '--setting-sources', 'project', '--settings', JSON.stringify(settings)],
+			...['--model', options.model, '--effort', effort, '--max-budget-usd', '8', '--setting-sources', 'project', '--settings', JSON.stringify(settings)],
 			...['--permission-mode', 'acceptEdits', '--allowedTools', 'Bash,Read,Edit,Write,Glob,Grep,Skill,Agent,SendMessage', '--disallowedTools', 'AskUserQuestion,WebFetch,WebSearch'],
 			...['--output-format', 'stream-json', '--verbose', ...(pluginDir ? ['--plugin-dir', pluginDir] : [])],
 		],
@@ -187,6 +187,7 @@ const play = async (version: string, pluginDir: string | undefined, name: string
 	const bash = calls.filter(({ name }) => name === 'Bash').map(({ input }) => String(input.command))
 	return {
 		version,
+		effort,
 		name,
 		marks: { ...facts, ...Object.fromEntries(test.asks.map((ask, i) => [ask, answers[i]!.holds])) },
 		why: answers.map(({ why }) => why),
@@ -210,23 +211,26 @@ const jobOf = async (name: string) => {
 	return Bun.hash((await Promise.all(files.sort().map((file) => Bun.file(join(import.meta.dir, file)).text()))).join('\0')).toString(36)
 }
 
-const toSaved = async ({ version, name, marks, numbers }: Score): Promise<Saved> => ({
+const toSaved = async ({ version, effort, name, marks, numbers }: Score): Promise<Saved> => ({
 	version,
 	name,
 	job: await jobOf(name),
 	model: options.model,
-	effort: options.effort,
+	effort,
 	quality: Math.round(1000 * mean(Object.values(marks).map(Number))) / 10,
 	missed: Object.keys(marks).filter((mark) => !marks[mark]),
 	numbers,
 })
 
-/** One row for each version, over the jobs that all of them did. */
+const efforts = ['low', 'medium', 'high', 'xhigh', 'max']
+const rowOf = ({ version, effort }: { version: string; effort: string }) => `${version} ${effort}`
+
+/** One row for each version and effort, over the jobs that all of them did. */
 const report = (runs: Saved[]) => {
-	const versions = [...new Set(runs.map(({ version }) => version))].sort()
-	const names = [...new Set(runs.map(({ name }) => name))].sort().filter((name) => versions.every((version) => runs.some((run) => run.version === version && run.name === name)))
+	const versions = [...new Set(runs.toSorted((a, b) => a.version.localeCompare(b.version) || efforts.indexOf(a.effort) - efforts.indexOf(b.effort)).map(rowOf))]
+	const names = [...new Set(runs.map(({ name }) => name))].sort().filter((name) => versions.every((version) => runs.some((run) => rowOf(run) === version && run.name === name)))
 	const rows = versions.map((version) => {
-		const own = names.map((name) => runs.filter((run) => run.version === version && run.name === name))
+		const own = names.map((name) => runs.filter((run) => rowOf(run) === version && run.name === name))
 		const number = (key: keyof Numbers) => mean(own.map((group) => mean(group.map(({ numbers }) => numbers[key]))))
 		const qualities = own.map((group) => mean(group.map(({ quality }) => quality)))
 		// Twice the standard error: two versions closer than this may well be the same.
@@ -255,7 +259,9 @@ if (import.meta.main) {
 	// Round by round, so that a run cut short still compares every version. What's in the folder already isn't run again.
 	const queue = Array.from({ length: Number(options.runs) }, (_, round) =>
 		versions
-			.flatMap((version) => names.map((name) => ({ version, name, file: join(options.out, `${version.replaceAll('/', '-')}.${name}.${round + 1}`) })))
+			.flatMap((version) =>
+				options.effort.flatMap((effort) => names.map((name) => ({ version, effort, name, file: join(options.out, `${version.replaceAll('/', '-')}.${effort}.${name}.${round + 1}`) }))),
+			)
 			.sort(() => Math.random() - 0.5),
 	)
 		.flat()
@@ -263,24 +269,24 @@ if (import.meta.main) {
 	const total = queue.length
 	const worker = async () => {
 		for (let next = queue.shift(); next; next = queue.shift()) {
-			const { version, name, file } = next
+			const { version, effort, name, file } = next
 			try {
-				const score = await play(version, plugins.get(version), name, `${file}.trace.jsonl`)
+				const score = await play(version, effort, plugins.get(version), name, `${file}.trace.jsonl`)
 				await Bun.write(`${file}.json`, JSON.stringify(score, null, 2))
-				console.log(`${total - queue.length}/${total} ${version} ${name} ${Math.round((await toSaved(score)).quality)}% ${score.numbers.minutes.toFixed(1)} min $${score.numbers.dollars.toFixed(2)}`)
+				console.log(`${total - queue.length}/${total} ${version} ${effort} ${name} ${Math.round((await toSaved(score)).quality)}% ${score.numbers.minutes.toFixed(1)} min $${score.numbers.dollars.toFixed(2)}`)
 			} catch (error) {
-				console.error(`${version} ${name} failed: ${error}`)
+				console.error(`${version} ${effort} ${name} failed: ${error}`)
 			}
 		}
 	}
 	await Promise.all(Array.from({ length: Number(options.jobs) }, worker))
 	const files = readdirSync(options.out).filter((file) => file.endsWith('.json'))
 	const runs = await Promise.all(files.map(async (file) => toSaved(await Bun.file(join(options.out, file)).json())))
-	const now = new Set(runs.map(({ version }) => version))
+	const now = new Set(runs.map((run) => `${rowOf(run)} ${run.name}`))
 	const jobs = new Map(runs.map(({ name, job }) => [name, job]))
 	const saved: Saved[] = existsSync(scores) ? (await Bun.file(scores).text()).trim().split('\n').map((line) => JSON.parse(line)) : []
 	report([
-		...saved.filter(({ version, name, job, model, effort }) => !now.has(version) && jobs.get(name) === job && model === options.model && effort === options.effort),
+		...saved.filter((run) => !now.has(`${rowOf(run)} ${run.name}`) && jobs.get(run.name) === run.job && run.model === options.model && options.effort.includes(run.effort)),
 		...runs,
 	])
 	if (options.save) appendFileSync(scores, runs.map((run) => `${JSON.stringify(run)}\n`).join(''))
