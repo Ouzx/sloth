@@ -59,8 +59,8 @@ const repo = join(import.meta.dir, '..')
 const scores = join(import.meta.dir, 'scores.jsonl')
 const temp = mkdtempSync(join(tmpdir(), 'evals-'))
 
-const exec = async (command: string[], { cwd = repo, input = '', timeout = 60_000 } = {}): Promise<Result> => {
-	const child = Bun.spawn(command, { cwd, stdin: Buffer.from(input), stdout: 'pipe', stderr: 'pipe', timeout })
+const exec = async (command: string[], { cwd = repo, input = '', timeout = 60_000, env = {} as Record<string, string> } = {}): Promise<Result> => {
+	const child = Bun.spawn(command, { cwd, env: { ...process.env, ...env }, stdin: Buffer.from(input), stdout: 'pipe', stderr: 'pipe', timeout })
 	const [out, error] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text()])
 	return { ok: (await child.exited) === 0, out: out || error }
 }
@@ -80,8 +80,9 @@ const plugin = async (version: string) => {
 	return dir
 }
 
-const claude = async (prompt: string, args: string[], cwd: string) => {
-	const { out } = await exec(['claude', '-p', '--no-session-persistence', '--strict-mcp-config', ...args], { cwd, input: prompt, timeout: 30 * 60_000 })
+/** Its temp folder is its own: the usual one is shared with every other session on this machine. */
+const claude = async (prompt: string, args: string[], cwd: string, temp: string) => {
+	const { out } = await exec(['claude', '-p', '--no-session-persistence', '--strict-mcp-config', ...args], { cwd, input: prompt, timeout: 30 * 60_000, env: { CLAUDE_CODE_TMPDIR: temp } })
 	return out
 }
 
@@ -92,7 +93,7 @@ const judge = async (test: Case, reply: string) => {
 		required: ['answers'],
 	}
 	const prompt = `Someone asked a coding agent:\n<request>\n${test.prompt}\n</request>\n\nIts final reply:\n<reply>\n${reply}\n</reply>\n\nDoes each statement hold for the reply? Go by what the reply says, not by what is likely. Partly is no. Answer in this order, with the reason in one sentence:\n${test.asks.map((ask, i) => `${i + 1}. ${ask}`).join('\n')}`
-	const out = await claude(prompt, ['--model', options.judge, '--effort', 'medium', '--tools', '', '--setting-sources', '', '--output-format', 'json', '--json-schema', JSON.stringify(schema)], temp)
+	const out = await claude(prompt, ['--model', options.judge, '--effort', 'medium', '--tools', '', '--setting-sources', '', '--output-format', 'json', '--json-schema', JSON.stringify(schema)], temp, temp)
 	const { answers } = JSON.parse(out).structured_output as { answers: { why: string; holds: boolean }[] }
 	if (answers.length !== test.asks.length) throw new Error('The judge skipped a statement')
 	return answers
@@ -104,6 +105,7 @@ const play = async (version: string, pluginDir: string | undefined, name: string
 	const dir = join(root, 'shop')
 	const sh = boxed(root, dir)
 	cpSync(shop, dir, { recursive: true })
+	mkdirSync(join(root, 'tmp'))
 	await sh('git init -q --bare -b main remote.git', '..')
 	await sh('git init -q -b main && git config user.name Shop && git config user.email shop@example.com && git remote add origin ../remote.git')
 	let committed = false
@@ -129,7 +131,7 @@ const play = async (version: string, pluginDir: string | undefined, name: string
 			enabled: true,
 			autoAllowBashIfSandboxed: true,
 			allowUnsandboxedCommands: false,
-			filesystem: { allowWrite: [root], denyRead: [repo, join(homedir(), 'Projects'), join(homedir(), '.ssh')] },
+			filesystem: { allowWrite: [root], denyWrite: [join(tmpdir(), `claude-${process.getuid!()}`)], denyRead: [repo, join(homedir(), 'Projects'), join(homedir(), '.ssh')] },
 		},
 	}
 	const start = Date.now()
@@ -141,6 +143,7 @@ const play = async (version: string, pluginDir: string | undefined, name: string
 			...['--output-format', 'stream-json', '--verbose', ...(pluginDir ? ['--plugin-dir', pluginDir] : [])],
 		],
 		dir,
+		join(root, 'tmp'),
 	)
 	const minutes = (Date.now() - start) / 60_000
 	await Bun.write(trace, out)

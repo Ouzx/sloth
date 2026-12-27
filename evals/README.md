@@ -40,6 +40,7 @@ It needs Linux, Bun and a signed-in `claude`. A run costs about $0.40 at list pr
 | `none` | No sloth | Builds before we agree, stops instead of fixing what it was asked to push |
 | `v0.5.0` | | |
 | `rc6` | v0.5.0, a shorter text for sub-agents, and no "leave the full checks to the lead" | The same as v0.5.0 |
+| `rc7` | rc6 with one reviewer instead of two, told what to look at | Finds as much, but fixes a PR it was only asked to review |
 | `variant-a` | Only what a model can't guess about me, half the words | Shortest replies, but stops to ask on a small job, and its reviewers take minutes |
 | `variant-b` | Reasons instead of rules | Slowest: "try to break it" and "look for risk" have no end |
 | `variant-c` | A table: when I do this, you do that | As good, a bit dearer |
@@ -47,7 +48,7 @@ It needs Linux, Bun and a signed-in `claude`. A run costs about $0.40 at list pr
 
 ## One reviewer or two?
 
-24 fresh reviewers read `subscriptions`, six for each brief. None of them claimed anything wrong.
+24 fresh reviewers read `subscriptions`, six for each brief.
 
 | The brief names | Found of 17 | Other real problems | Small remarks | Minutes |
 | --- | --- | --- | --- | --- |
@@ -56,6 +57,8 @@ It needs Linux, Bun and a signed-in `claude`. A run costs about $0.40 at list pr
 | Only the risks | 15.0 | 5.3 | 0.3 | 1.8 |
 | All of it: also edge cases, money, data, races, tests and docs | 16.8 | 6.7 | 6.0 | 2.4 |
 | The first two together | 16.8 | 6.2 | | |
+
+The same held inside the full job: one reviewer from `rc7` found 16.8 on average, and the two from `rc6` found 16.8 together. The one took about twice as long.
 
 What a brief doesn't name often goes unsaid: nobody without "performance" or "simplicity" in it mentioned the slow nightly job or the unused parameter. In `review`, the same happened with the docs.
 
