@@ -40,7 +40,7 @@ It needs Linux, Bun and a signed-in `claude`. A run costs about $0.40 at list pr
 | --- | --- | --- |
 | `none` | No sloth | Builds before we agree, stops instead of fixing what it was asked to push |
 | `v0.5.0` | | |
-| `rc6` | v0.5.0, a shorter text for sub-agents, and no "leave the full checks to the lead" | The same as v0.5.0. Released as v0.6.0, with one line more that isn't tested yet: a full PR review only reports |
+| `rc6` | v0.5.0, a shorter text for sub-agents, and no "leave the full checks to the lead" | The same as v0.5.0. Released as v0.6.0, with one line more: a full PR review only reports |
 | `rc7` | rc6 with one reviewer instead of two, told what to look at | Finds as much, but fixes a PR it was only asked to review |
 | `variant-a` | Only what a model can't guess about me, half the words | Shortest replies, but stops to ask on a small job, and its reviewers take minutes |
 | `variant-b` | Reasons instead of rules | Slowest: "try to break it" and "look for risk" have no end |
@@ -62,6 +62,23 @@ It needs Linux, Bun and a signed-in `claude`. A run costs about $0.40 at list pr
 The same held inside the full job: one reviewer from `rc7` found 16.8 on average, and the two from `rc6` found 16.8 together. The one took about twice as long.
 
 What a brief doesn't name often goes unsaid: nobody without "performance" or "simplicity" in it mentioned the slow nightly job or the unused parameter. In `review`, the same happened with the docs.
+
+## Which effort?
+
+Opus 5.6, all nine jobs, three rounds or more each. Quality and minutes are averages over the jobs.
+
+| Effort | v0.5.0 | Minutes | $ | v0.6.0 | Minutes | $ |
+| --- | --- | --- | --- | --- | --- | --- |
+| low | 93.7 ±0.9 | 1.1 | 0.52 | 93.6 ±0.7 | 1.1 | 0.49 |
+| medium | 92.9 ±1.4 | 1.5 | 0.55 | 93.9 ±0.9 | 1.3 | 0.52 |
+| high | 91.0 ±2.3 | 1.8 | 0.64 | 93.4 ±0.9 | 1.6 | 0.61 |
+| xhigh | 87.7 ±1.3 | 3.6 | 1.06 | 92.0 ±1.3 | 3.5 | 0.97 |
+
+More effort didn't score higher here. Most jobs come close to full marks, so two blind checks looked for what the marks can't see. A judge compared the code from `low` and `xhigh` in 12 pairs, each shown both ways round: 11 votes for `xhigh`, 10 for `low`, 3 for neither, never by more than "a little". And reviews at every effort found about as many real problems beyond the planted ones.
+
+What `xhigh` does do is more: more reviewers for small changes, more experiments. With v0.5.0 it also fixed the PR in 5 of 6 reviews. With v0.6.0, which says that a full PR review only reports, no review at any effort changed anything.
+
+These are jobs of minutes. They say nothing about a day's work or a problem nobody has understood yet.
 
 ## Keeping it honest
 
