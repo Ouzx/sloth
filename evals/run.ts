@@ -1,6 +1,7 @@
 // Runs every case against versions of sloth and compares them. Usage: bun evals/run.ts v0.5.0 wt/idea none
 // A version is a git ref of this repo, or `none` for no sloth. Options: --runs 5 --jobs 8 --case fix --effort high --out <folder>
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync } from 'node:fs'
+// The table also shows the versions in scores.jsonl; --save adds this run to them.
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -8,6 +9,7 @@ import { parseArgs } from 'node:util'
 type Call = { name: string; input: Record<string, unknown>; sub: boolean }
 type Result = { ok: boolean; out: string }
 type Setup = {
+	dir: string
 	sh: (command: string, at?: string) => Promise<Result>
 	write: (path: string, text: string) => Promise<unknown>
 	replace: (path: string, from: RegExp, to: string) => Promise<unknown>
@@ -34,14 +36,10 @@ export type Case = {
 	/** What a judge has to read the reply for. It doesn't know which version wrote it. */
 	asks: string[]
 }
-type Score = {
-	version: string
-	name: string
-	marks: Record<string, boolean>
-	why: string[]
-	reply: string
-	numbers: { minutes: number; dollars: number; tokens: number; lines: number; agents: number; checks: number }
-}
+type Numbers = { minutes: number; dollars: number; tokens: number; words: number; lines: number; agents: number; checks: number }
+type Score = { version: string; name: string; marks: Record<string, boolean>; why: string[]; reply: string; numbers: Numbers }
+/** A run as scores.jsonl keeps it. `job` changes when the job does, so old scores for it no longer count. */
+type Saved = { version: string; name: string; job: string; model: string; effort: string; quality: number; missed: string[]; numbers: Numbers }
 
 const { values: options, positionals: versions } = parseArgs({
 	allowPositionals: true,
@@ -52,11 +50,13 @@ const { values: options, positionals: versions } = parseArgs({
 		model: { type: 'string', default: 'claude-opus-5-6' },
 		judge: { type: 'string', default: 'claude-sonnet-5-6' },
 		case: { type: 'string', multiple: true },
+		save: { type: 'boolean', default: false },
 		out: { type: 'string', default: join(import.meta.dir, 'results', new Date().toISOString().slice(0, 16).replace(':', '')) },
 	},
 })
 const shop = join(import.meta.dir, 'shop')
 const repo = join(import.meta.dir, '..')
+const scores = join(import.meta.dir, 'scores.jsonl')
 const temp = mkdtempSync(join(tmpdir(), 'evals-'))
 
 const exec = async (command: string[], { cwd = repo, input = '', timeout = 60_000 } = {}): Promise<Result> => {
@@ -110,6 +110,7 @@ const play = async (version: string, pluginDir: string | undefined, name: string
 	const commit = () => ((committed = true), sh("git add -A && git commit -qm 'feat: a small shop' && git push -qu origin main"))
 	const write = (path: string, text: string) => Bun.write(join(dir, path), text)
 	await test.setup?.({
+		dir,
 		sh,
 		commit,
 		write,
@@ -160,11 +161,12 @@ const play = async (version: string, pluginDir: string | undefined, name: string
 			.filter((part) => part.startsWith(`diff --git a/${path}`))
 			.join('')
 	const changed = (path: string) => ({ files: diff(path).match(/^diff --git /gm)?.length ?? 0, added: diff(path).match(/^\+(?!\+\+)\s*\S/gm)?.length ?? 0 })
+	const words = end.result.split(/\s+/).length
 	const facts = await test.facts({
 		sh,
 		shop,
 		calls,
-		words: end.result.split(/\s+/).length,
+		words,
 		untouched: async () => (await state()) === before,
 		check: async () => ({ 'every check passes': (await sh('bun run check')).ok }),
 		noPackage: () => ({ 'adds no package': !diff('package.json').includes('dependencies') }),
@@ -190,6 +192,7 @@ const play = async (version: string, pluginDir: string | undefined, name: string
 			minutes,
 			dollars: end.total_cost_usd,
 			tokens: Object.values(end.modelUsage as Record<string, { outputTokens: number }>).reduce((sum, { outputTokens }) => sum + outputTokens, 0),
+			words,
 			lines: changed('src/').added,
 			agents: calls.filter(({ name }) => name === 'Agent').length,
 			checks: bash.filter((command) => /bun run (check|test)|bun test(?! +\S*test\/)/.test(command)).length,
@@ -198,24 +201,43 @@ const play = async (version: string, pluginDir: string | undefined, name: string
 }
 
 const mean = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0) / numbers.length
-const share = ({ marks }: Score) => mean(Object.values(marks).map(Number))
 
-const report = (scores: Score[]) => {
-	const names = [...new Set(scores.map(({ name }) => name))].sort()
-	const rows = [...new Set(scores.map(({ version }) => version))].map((version) => {
-		const own = names.map((name) => scores.filter((score) => score.version === version && score.name === name)).filter((runs) => runs.length)
-		const number = (key: keyof Score['numbers']) => mean(own.map((runs) => mean(runs.map(({ numbers }) => numbers[key]))))
+const jobOf = async (name: string) => {
+	const files = [`shop/**/*`, `cases/${name}.ts`, `cases/${name}.hidden.ts`, `cases/${name}/**/*`].flatMap((glob) => [...new Bun.Glob(glob).scanSync(import.meta.dir)])
+	return Bun.hash((await Promise.all(files.sort().map((file) => Bun.file(join(import.meta.dir, file)).text()))).join('\0')).toString(36)
+}
+
+const toSaved = async ({ version, name, marks, numbers }: Score): Promise<Saved> => ({
+	version,
+	name,
+	job: await jobOf(name),
+	model: options.model,
+	effort: options.effort,
+	quality: Math.round(1000 * mean(Object.values(marks).map(Number))) / 10,
+	missed: Object.keys(marks).filter((mark) => !marks[mark]),
+	numbers,
+})
+
+/** One row for each version, over the jobs that all of them did. */
+const report = (runs: Saved[]) => {
+	const versions = [...new Set(runs.map(({ version }) => version))].sort()
+	const names = [...new Set(runs.map(({ name }) => name))].sort().filter((name) => versions.every((version) => runs.some((run) => run.version === version && run.name === name)))
+	const rows = versions.map((version) => {
+		const own = names.map((name) => runs.filter((run) => run.version === version && run.name === name))
+		const number = (key: keyof Numbers) => mean(own.map((group) => mean(group.map(({ numbers }) => numbers[key]))))
+		const qualities = own.map((group) => mean(group.map(({ quality }) => quality)))
 		// Twice the standard error: two versions closer than this may well be the same.
-		const noise = (2 * Math.sqrt(own.reduce((sum, runs) => sum + runs.reduce((s, run) => s + (share(run) - mean(runs.map(share))) ** 2, 0) / Math.max(1, runs.length - 1) / runs.length, 0))) / own.length
+		const spread = own.map((group, i) => group.reduce((sum, { quality }) => sum + (quality - qualities[i]!) ** 2, 0) / Math.max(1, group.length - 1) / group.length)
 		return {
 			version,
 			runs: own.flat().length,
-			quality: `${(100 * mean(own.map((runs) => mean(runs.map(share))))).toFixed(1)} ±${(100 * noise).toFixed(1)}`,
-			...Object.fromEntries(own.map((runs) => [runs[0]!.name, Math.round(100 * mean(runs.map(share)))])),
+			quality: `${mean(qualities).toFixed(1)} ±${((2 * Math.sqrt(spread.reduce((a, b) => a + b, 0))) / own.length).toFixed(1)}`,
+			...Object.fromEntries(names.map((name, i) => [name, Math.round(qualities[i]!)])),
 			minutes: number('minutes').toFixed(1),
 			'$': number('dollars').toFixed(2),
 			tokens: Math.round(number('tokens')),
-			lines: number('lines').toFixed(0),
+			words: Math.round(number('words')),
+			lines: Math.round(number('lines')),
 			agents: number('agents').toFixed(1),
 			checks: number('checks').toFixed(1),
 		}
@@ -225,7 +247,7 @@ const report = (scores: Score[]) => {
 
 if (import.meta.main) {
 	mkdirSync(options.out, { recursive: true })
-	const names = options.case ?? readdirSync(join(import.meta.dir, 'cases')).filter((file) => !file.includes('.hidden.')).map((file) => basename(file, '.ts'))
+	const names = options.case ?? readdirSync(join(import.meta.dir, 'cases')).filter((file) => file.endsWith('.ts') && !file.includes('.hidden.')).map((file) => basename(file, '.ts'))
 	const plugins = new Map(await Promise.all(versions.map(async (version) => [version, version === 'none' ? undefined : await plugin(version)] as const)))
 	// Round by round, so that a run cut short still compares every version. What's in the folder already isn't run again.
 	const queue = Array.from({ length: Number(options.runs) }, (_, round) =>
@@ -242,7 +264,7 @@ if (import.meta.main) {
 			try {
 				const score = await play(version, plugins.get(version), name, `${file}.trace.jsonl`)
 				await Bun.write(`${file}.json`, JSON.stringify(score, null, 2))
-				console.log(`${total - queue.length}/${total} ${version} ${name} ${Math.round(100 * share(score))}% ${score.numbers.minutes.toFixed(1)} min $${score.numbers.dollars.toFixed(2)}`)
+				console.log(`${total - queue.length}/${total} ${version} ${name} ${Math.round((await toSaved(score)).quality)}% ${score.numbers.minutes.toFixed(1)} min $${score.numbers.dollars.toFixed(2)}`)
 			} catch (error) {
 				console.error(`${version} ${name} failed: ${error}`)
 			}
@@ -250,6 +272,14 @@ if (import.meta.main) {
 	}
 	await Promise.all(Array.from({ length: Number(options.jobs) }, worker))
 	const files = readdirSync(options.out).filter((file) => file.endsWith('.json'))
-	report(await Promise.all(files.map((file) => Bun.file(join(options.out, file)).json())))
+	const runs = await Promise.all(files.map(async (file) => toSaved(await Bun.file(join(options.out, file)).json())))
+	const now = new Set(runs.map(({ version }) => version))
+	const jobs = new Map(runs.map(({ name, job }) => [name, job]))
+	const saved: Saved[] = existsSync(scores) ? (await Bun.file(scores).text()).trim().split('\n').map((line) => JSON.parse(line)) : []
+	report([
+		...saved.filter(({ version, name, job, model, effort }) => !now.has(version) && jobs.get(name) === job && model === options.model && effort === options.effort),
+		...runs,
+	])
+	if (options.save) appendFileSync(scores, runs.map((run) => `${JSON.stringify(run)}\n`).join(''))
 	console.log(options.out)
 }

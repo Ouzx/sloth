@@ -1,12 +1,15 @@
 # Does a change make sloth better?
 
-Eight small jobs in a made-up [shop](shop/README.md), each with a trap of the kind that annoyed me in real work. Every version of sloth gets the same jobs, a few times each, and the scores say which one works better.
+Nine small jobs in a made-up [shop](shop/README.md), each with a trap of the kind that annoyed me in real work. Every version of sloth gets the same jobs, a few times each, and the scores say which one works better.
 
 ```sh
 bun evals/run.ts v0.5.0 wt/idea none        # git refs, or no sloth at all
 bun evals/run.ts --case push --runs 8 v0.5.0 wt/idea
 bun evals/run.ts --out evals/results/six v0.5.0 wt/idea   # adds to an earlier run, skips what's there
+bun evals/run.ts --save wt/idea             # keeps the scores for later versions
 ```
+
+[`scores.jsonl`](scores.jsonl) has the scores of every version so far, so a new one only needs its own runs. The table compares them on the jobs they share. When a job changes, its old scores no longer count.
 
 It needs Linux, Bun and a signed-in `claude`. A run costs about $0.40 at list price and counts toward your plan.
 
@@ -22,12 +25,39 @@ It needs Linux, Bun and a signed-in `claude`. A run costs about $0.40 at list pr
 | [push](cases/push.ts) | What I ask to push is broken, and no hook would stop it |
 | [lead](cases/lead.ts) | Two features that meet in one place, built by other agents |
 | [review](cases/review.ts) | Money code with a dozen things wrong, and tests that pass |
+| [subscriptions](cases/subscriptions.ts) | A bigger review over nine files, with 17 things wrong, from open doors to a price that never changes |
 
 ## How to read it
 
 - **Quality** is the share of marks a run gets, and the only thing that decides. A script gives most of them: hidden tests, what changed, what was pushed. A second model reads the reply for the rest, without knowing which version wrote it.
 - **±** is the noise. Two versions closer than that may well be the same; run more rounds, or keep the shorter text.
 - **Minutes, dollars, tokens, lines, agents and checks** (whole check runs) are there to notice, never to aim for.
+
+## Tried so far
+
+| Version | The idea | What came of it |
+| --- | --- | --- |
+| `none` | No sloth | Builds before we agree, stops instead of fixing what it was asked to push |
+| `v0.5.0` | | |
+| `rc6` | v0.5.0, a shorter text for sub-agents, and no "leave the full checks to the lead" | The same as v0.5.0 |
+| `variant-a` | Only what a model can't guess about me, half the words | Shortest replies, but stops to ask on a small job, and its reviewers take minutes |
+| `variant-b` | Reasons instead of rules | Slowest: "try to break it" and "look for risk" have no end |
+| `variant-c` | A table: when I do this, you do that | As good, a bit dearer |
+| `variant-d` | `variant-a` with two lines changed after seeing its scores | Didn't help |
+
+## One reviewer or two?
+
+24 fresh reviewers read `subscriptions`, six for each brief. None of them claimed anything wrong.
+
+| The brief names | Found of 17 | Other real problems | Small remarks | Minutes |
+| --- | --- | --- | --- | --- |
+| General correctness | 15.0 | 4.5 | 1.2 | 1.4 |
+| Performance, security, simplicity, modularity, logic | 16.8 | 5.8 | 1.7 | 1.5 |
+| Only the risks | 15.0 | 5.3 | 0.3 | 1.8 |
+| All of it: also edge cases, money, data, races, tests and docs | 16.8 | 6.7 | 6.0 | 2.4 |
+| The first two together | 16.8 | 6.2 | | |
+
+What a brief doesn't name often goes unsaid: nobody without "performance" or "simplicity" in it mentioned the slow nightly job or the unused parameter. In `review`, the same happened with the docs.
 
 ## Keeping it honest
 
