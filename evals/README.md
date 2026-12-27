@@ -46,6 +46,8 @@ It needs Linux, Bun and a signed-in `claude`. A run costs about $0.40 at list pr
 | `variant-b` | Reasons instead of rules | Slowest: "try to break it" and "look for risk" have no end |
 | `variant-c` | A table: when I do this, you do that | As good, a bit dearer |
 | `variant-d` | `variant-a` with two lines changed after seeing its scores | Didn't help |
+| `effort-choice` | v0.6.0, a list in `lead` of which effort fits which work, and reviewers at `medium` | The list made led work slower, 7.9 minutes against 6.1: leads already pick well |
+| `reviewer-effort` | v0.6.0, and only that reviewers start at `medium` | In `xhigh` sessions, reviews take 2.4 minutes instead of 4.5 and score the same. Released as v0.6.1 |
 
 ## One reviewer or two?
 
