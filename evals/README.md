@@ -39,7 +39,7 @@ It needs Linux, Bun and a signed-in `claude`. A run costs about $0.40 at list pr
 | --- | --- | --- |
 | `none` | No sloth | Builds before we agree, stops instead of fixing what it was asked to push |
 | `v0.5.0` | | |
-| `rc6` | v0.5.0, a shorter text for sub-agents, and no "leave the full checks to the lead" | The same as v0.5.0 |
+| `rc6` | v0.5.0, a shorter text for sub-agents, and no "leave the full checks to the lead" | The same as v0.5.0. Released as v0.6.0, with one line more that isn't tested yet: a full PR review only reports |
 | `rc7` | rc6 with one reviewer instead of two, told what to look at | Finds as much, but fixes a PR it was only asked to review |
 | `variant-a` | Only what a model can't guess about me, half the words | Shortest replies, but stops to ask on a small job, and its reviewers take minutes |
 | `variant-b` | Reasons instead of rules | Slowest: "try to break it" and "look for risk" have no end |

@@ -1,11 +1,11 @@
 #!/bin/sh
 # usage: start.sh SessionStart|SubagentStart
-# Loads sloth into every session and subagent, and low mode into a session that has it on.
+# Loads sloth into every session, its short version into every subagent, and low mode into a session that has it on.
 skills="$CLAUDE_PLUGIN_ROOT/skills"
 skill() { sed '1,/^---$/d' "$skills/$1/SKILL.md"; }
 
 {
-	skill sloth
+	if [ "$1" = SubagentStart ]; then cat "$CLAUDE_PLUGIN_ROOT/hooks/agent.md"; else skill sloth; fi
 	if [ -e "${XDG_RUNTIME_DIR:-/tmp}/claude-low-$CLAUDE_CODE_SESSION_ID" ]; then
 		sh "$skills/low/low.sh" on >/dev/null 2>&1
 		skill low | sed "s|\${CLAUDE_SKILL_DIR}|$skills/low|"
