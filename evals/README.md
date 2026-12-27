@@ -69,10 +69,10 @@ Opus 5.6, all nine jobs, three rounds or more each. Quality and minutes are aver
 
 | Effort | v0.5.0 | Minutes | $ | v0.6.0 | Minutes | $ |
 | --- | --- | --- | --- | --- | --- | --- |
-| low | 93.7 ±0.9 | 1.1 | 0.52 | 93.6 ±0.7 | 1.1 | 0.49 |
-| medium | 92.9 ±1.4 | 1.5 | 0.55 | 93.9 ±0.9 | 1.3 | 0.52 |
-| high | 91.0 ±2.3 | 1.8 | 0.64 | 93.4 ±0.9 | 1.6 | 0.61 |
-| xhigh | 87.7 ±1.3 | 3.6 | 1.06 | 92.0 ±1.3 | 3.5 | 0.97 |
+| low | 94.1 ±0.8 | 1.1 | 0.52 | 93.8 ±0.6 | 1.1 | 0.49 |
+| medium | 93.9 ±0.9 | 1.5 | 0.55 | 94.1 ±0.8 | 1.3 | 0.52 |
+| high | 92.2 ±1.4 | 1.8 | 0.64 | 94.0 ±0.5 | 1.6 | 0.61 |
+| xhigh | 90.5 ±1.3 | 3.6 | 1.06 | 92.2 ±1.3 | 3.5 | 0.97 |
 
 More effort didn't score higher here. Most jobs come close to full marks, so two blind checks looked for what the marks can't see. A judge compared the code from `low` and `xhigh` in 12 pairs, each shown both ways round: 11 votes for `xhigh`, 10 for `low`, 3 for neither, never by more than "a little". And reviews at every effort found about as many real problems beyond the planted ones.
 
@@ -85,4 +85,5 @@ These are jobs of minutes. They say nothing about a day's work or a problem nobo
 - Write the wording first, then test it. Wording that is tuned until a job passes only learns the job.
 - A new job comes from a real moment that went wrong.
 - Read a few replies by hand, and the judge's reasons, before you believe a number. They're all in the results folder.
+- One fact in each statement for the judge. Ask for a finding and its cause at once, and a reply that has the finding counts as a miss.
 - It doesn't cover `ui`, because taste isn't a score.
