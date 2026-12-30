@@ -82,6 +82,23 @@ What `xhigh` does do is more: more reviewers for small changes, more experiments
 
 These are jobs of minutes. They say nothing about a day's work or a problem nobody has understood yet.
 
+## And on a big PR?
+
+A real one: 209 files and about 11,000 added lines, in a repo of its own, so it isn't one of the jobs above. Opus 5.6 reviewed it twice at each effort. The findings were mixed without names, and separate agents tried to refute each one: of 56 problems, 48 were real, 6 wrong and 2 unclear.
+
+| Average per review | `medium` | `xhigh` |
+| --- | --- | --- |
+| Real problems | 18.5 | 19.5 |
+| Serious or medium | 13.5 | 13 |
+| Serious | 3.5 | 4 |
+| Wrong claims | 1.5 | 1.5 |
+| Minutes | 8.7 | 16.6 |
+| $ | 9.68 | 15.41 |
+
+A second reviewer did more than extra effort. The two `medium` reviews together found 30 real problems for $19, and shared only 7 of them. So since v0.6.2, a big change gets another reviewer, not a higher effort. That wording came after the test and hasn't been through the jobs itself.
+
+It's one PR and two reviews each: a direction, not proof. It says nothing about building.
+
 ## Keeping it honest
 
 - Write the wording first, then test it. Wording that is tuned until a job passes only learns the job.
